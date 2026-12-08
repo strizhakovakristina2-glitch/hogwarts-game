@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Marauders Era: Legacy</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ТВОИ ДАННЫЕ ИЗ SUPABASE
+        const SUPABASE_URL = 'https://huugumnugdbpotyeshgt.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_sQBF6wYGPV1knhhV3aEvfA_O11QrzSR'; 
+        
+        let sb = null;
+        if (SUPABASE_URL && SUPABASE_KEY) {
+            sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&display=swap');
+
+        body {
+            margin: 0; padding: 0;
+            background-color: #03050a;
+            background-image: 
+                radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 30% 40%, #fff, transparent),
+                radial-gradient(1px 1px at 70% 10%, #fff, transparent), radial-gradient(2px 2px at 80% 60%, #fff, transparent),
+                radial-gradient(1px 1px at 50% 80%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 90%, #fff, transparent),
+                radial-gradient(1px 1px at 40% 70%, #fff, transparent), radial-gradient(circle at 50% 15%, rgba(50, 70, 110, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 50% 120%, #0a1120 0%, #03050a 100%);
+            background-size: 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 300px 300px, 100% 100%, 100% 100%;
+            background-attachment: fixed;
+            color: #e8dcc0; font-family: 'Cormorant Garamond', serif;
+            height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+            position: relative;
+        }
+
+        .moon { position: absolute; top: 8%; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; background: #fcfcfc; border-radius: 50%; box-shadow: 0 0 80px 20px rgba(200, 220, 255, 0.3), inset -25px -15px 50px rgba(0,0,0,0.4); pointer-events: none; z-index: 1; opacity: 0.95; }
+
+        .top-bar { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; z-index: 99998; }
+        .top-btn { background: rgba(15, 20, 35, 0.85); border: 1px solid #d4af37; color: #d4af37; padding: 8px 12px; font-family: 'Cinzel', serif; font-size: 13px; cursor: pointer; border-radius: 5px; transition: 0.3s; backdrop-filter: blur(5px); text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        .top-btn:hover { background: #d4af37; color: #000; box-shadow: 0 0 20px #d4af37; }
+        
+        #music-btn { border-color: #00ffcc; color: #00ffcc; }
+        #music-btn:hover { background: #00ffcc; color: #000; box-shadow: 0 0 20px #00ffcc; }
+
+        #pet-container { position: absolute; bottom: 20px; left: 20px; z-index: 100; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        #pet-owl { font-size: 60px; transition: transform 0.2s; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 15px rgba(212,175,55,0.5)); user-select: none; }
+        #pet-container:hover #pet-owl { transform: scale(1.1); filter: drop-shadow(0 0 25px #d4af37); }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        #pet-name { font-family: 'Cinzel', serif; font-size: 12px; color: #d4af37; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 10px; margin-top: 5px;}
+
+        .screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%; z-index: 20; position: relative; }
+        .screen.active { display: flex; }
+
+        .main-title { font-family: 'Cinzel', serif; color: #fff; font-size: 3.5em; margin-bottom: 0px; text-shadow: 0 5px 25px rgba(0,0,0,1); letter-spacing: 8px; text-align: center; text-transform: uppercase; line-height: 1; z-index: 2; }
+        .main-subtitle { font-family: 'Cinzel', serif; color: #d4af37; font-size: 1.2em; letter-spacing: 10px; margin-bottom: 30px; text-transform: uppercase; border-bottom: 1px solid #5a4428; padding-bottom: 10px; z-index: 2; text-shadow: 0 0 10px #000;}
+
+        input[type="text"], input[type="number"] { background: rgba(10, 15, 30, 0.9); border: 1px solid #d4af37; color: #fff; padding: 10px; font-size: 18px; border-radius: 5px; width: 80px; text-align: center; outline: none; font-family: 'Cormorant Garamond', serif; z-index: 2; margin: 5px; }
+        input[type="text"] { width: 250px; }
+        
+        .start-btn { background: rgba(20, 25, 40, 0.9); color: #d4af37; border: 1px solid #d4af37; padding: 12px 25px; font-size: 18px; font-family: 'Cinzel', serif; cursor: pointer; transition: all 0.3s; border-radius: 5px; text-transform: uppercase; letter-spacing: 2px; z-index: 2; margin-top: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.8);}
+        .start-btn:hover { background: #d4af37; color: #000; box-shadow: 0 0 30px #d4af37; }
+
+        .timer-display { font-family: 'Cinzel', serif; font-size: 4em; color: #fff; text-shadow: 0 0 20px rgba(0,0,0,1), 0 0 40px rgba(212, 175, 55, 0.6); margin-bottom: 5px; z-index: 2;}
+        .session-info { color: #e8dcc0; margin-bottom: 20px; font-style: italic; font-size: 18px; z-index: 2; text-shadow: 0 2px 5px #000;}
+        
+        .game-quests-btn { margin-bottom: 15px; background: rgba(0, 250, 154, 0.2); border: 1px solid #00fa9a; color: #00fa9a; padding: 8px 20px; border-radius: 20px; font-family: 'Cinzel'; cursor: pointer; z-index: 2; transition: 0.3s; }
+        .game-quests-btn:hover { background: #00fa9a; color: #000; box-shadow: 0 0 15px #00fa9a; }
+
+        .doors-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; z-index: 2; width: 100%; max-width: 600px; padding: 0 10px; box-sizing: border-box;}
+        .door { width: 100%; aspect-ratio: 3/5; background: linear-gradient(180deg, #101525 0%, #05070a 100%); border: 2px solid #5a4428; border-radius: 60px 60px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 15px; cursor: pointer; transition: all 0.3s ease; position: relative; box-shadow: inset 0 0 30px rgba(0,0,0,1), 0 10px 20px rgba(0,0,0,0.8); }
+        .door::before { content: ''; position: absolute; top: 10%; left: 10%; right: 10%; bottom: 10%; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 50px 50px 0 0; pointer-events: none; }
+        .door::after { content: '⚜️'; position: absolute; top: 45%; color: #d4af37; font-size: 22px; filter: drop-shadow(0 0 10px #d4af37); opacity: 0.9; }
+        .door:hover { transform: translateY(-5px); border-color: #d4af37; box-shadow: inset 0 0 40px rgba(212, 175, 55, 0.3), 0 15px 30px rgba(212, 175, 55, 0.4); }
+        .door h2 { font-family: 'Cinzel', serif; color: #d4af37; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; text-shadow: 2px 2px 4px #000; margin: 0; text-align: center;}
+
+        #secret-btn { display: none; position: absolute; bottom: 30px; right: 30px; font-size: 40px; cursor: pointer; animation: pulse 2s infinite; z-index: 100; filter: drop-shadow(0 0 20px #00ffcc); color: #00ffcc; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        #vn-screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 500; flex-direction: column; justify-content: flex-end; }
+        .character-sprite { position: absolute; bottom: 15%; height: 85%; max-width: 60%; object-fit: contain; filter: drop-shadow(-10px 0 30px rgba(0,0,0,1)); transition: opacity 0.5s; z-index: 510; pointer-events: none; }
+        .char-left { left: 0%; }
+        .char-right { right: 0%; }
+        
+        .dialogue-box { background: #0a0f1a; border-top: 2px solid #d4af37; padding: 25px 40px; box-shadow: 0 -10px 40px rgba(0,0,0,1); position: relative; z-index: 550; max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; }
+        .speaker-name { font-family: 'Cinzel', serif; color: #d4af37; font-size: 24px; margin-bottom: 10px; letter-spacing: 2px; text-shadow: 0 0 10px rgba(212,175,55,0.5);}
+        .dialogue-text { font-size: 19px; line-height: 1.6; color: #f4ecd8; margin-bottom: 20px; font-family: 'Cormorant Garamond', serif; font-weight: 500; flex-grow: 1; }
+        .choices-container { display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+        .choice-btn { background: rgba(20, 25, 40, 0.8); border: 1px solid #d4af37; color: #e8dcc0; padding: 12px 20px; font-family: 'Cormorant Garamond', serif; font-size: 18px; cursor: pointer; transition: 0.2s; text-align: left; border-radius: 5px; }
+        .choice-btn:hover { background: rgba(212, 175, 55, 0.2); color: #fff; border-color: #d4af37; transform: translateX(5px);}
+
+        .modal { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 850px; max-height: 90vh; overflow-y: auto; background: rgba(10, 15, 25, 0.98); border: 2px solid #d4af37; border-radius: 10px; padding: 20px; box-shadow: 0 0 80px rgba(0,0,0,1), inset 0 0 30px rgba(212,175,55,0.1); z-index: 999999; color: #e8dcc0; backdrop-filter: blur(10px); }
+        .modal h2 { font-family: 'Cinzel', serif; color: #d4af37; margin-top: 0; text-align: center; font-size: 24px; border-bottom: 1px solid #5a4428; padding-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 15px rgba(212,175,55,0.4);}
+        .close-modal { display: block; width: 100%; padding: 12px; margin-top: 20px; background: rgba(212,175,55,0.1); border: 1px solid #d4af37; color: #d4af37; font-family: 'Cinzel', serif; cursor: pointer; transition: 0.3s; font-size: 16px; border-radius: 5px; font-weight: bold; letter-spacing: 1px;}
+        .close-modal:hover { background: #d4af37; color: #000; box-shadow: 0 0 20px #d4af37;}
+
+        .volume-control { display: flex; align-items: center; gap: 10px; margin: 15px 0; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 5px; }
+        .volume-control label { font-family: 'Cinzel', serif; font-size: 14px; color: #d4af37; min-width: 100px; }
+        .volume-control input[type="range"] { flex-grow: 1; accent-color: #d4af37; cursor: pointer; }
+
+        .calendar-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 5px;}
+        .calendar-title { font-family: 'Cinzel', serif; font-size: 20px; color: #d4af37; text-transform: uppercase; letter-spacing: 2px;}
+        .calendar-nav-btn { background: transparent; border: none; color: #d4af37; font-size: 24px; cursor: pointer; padding: 0 10px;}
+        .calendar-nav-btn:hover { color: #fff; }
+
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 20px; }
+        .calendar-header { text-align: center; font-family: 'Cinzel', serif; font-size: 12px; color: #d4af37; padding-bottom: 5px; border-bottom: 1px solid #5a4428; margin-bottom: 5px;}
+        .calendar-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; border: 1px solid #3a2b1a; border-radius: 3px; background: rgba(0,0,0,0.3); transition: 0.2s;}
+        .calendar-day:hover { transform: scale(1.1); border-color: #d4af37; cursor: default;}
+        .study-bronze { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #000; box-shadow: 0 0 5px #cd7f32; }
+        .study-silver { background: linear-gradient(135deg, #c0c0c0, #808080); color: #000; box-shadow: 0 0 5px #c0c0c0; }
+        .study-gold { background: linear-gradient(135deg, #ffd700, #daa520); color: #000; box-shadow: 0 0 10px #ffd700; }
+
+        .shop-tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;}
+        .shop-tab { background: rgba(10,15,25,0.8); border: 1px solid #5a4428; padding: 8px 20px; border-radius: 20px; font-family: 'Cinzel', serif; font-size: 14px; cursor: pointer; color: #d4af37; }
+        .shop-tab.active, .shop-tab:hover { background: #d4af37; color: #000; border-color: #d4af37;}
+
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        .shop-item { background: rgba(20, 25, 40, 0.7); border: 1px solid #5a4428; padding: 15px; border-radius: 5px; text-align: center; display: flex; flex-direction: column; justify-content: space-between;}
+        .shop-item h3 { font-family: 'Cinzel', serif; color: #d4af37; margin: 0 0 5px 0; font-size: 16px;}
+        .shop-item p { font-size: 13px; color: #ccc; margin-bottom: 15px; flex-grow: 1; line-height: 1.3;}
+        .shop-btn { background: rgba(212,175,55,0.2); border: 1px solid #d4af37; color: #d4af37; padding: 8px 15px; cursor: pointer; border-radius: 5px; font-family: 'Cinzel', serif; width: 100%;}
+        .shop-btn:hover { background: #d4af37; color: #000; }
+        .shop-btn.owned { background: rgba(76,175,80,0.2); border-color: #4caf50; color: #4caf50; cursor: default;}
+
+        .quest-card { background: rgba(20, 25, 40, 0.7); border: 1px solid #5a4428; padding: 15px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
+        .quest-info h3 { font-family: 'Cinzel', serif; color: #d4af37; margin: 0 0 5px 0; font-size: 16px;}
+        .quest-info p { font-size: 14px; color: #fff; margin: 0; }
+        .quest-reward { font-family: 'Cinzel', serif; color: #ffd700; font-size: 18px; font-weight: bold;}
+
+        .sym-row { background: rgba(20, 25, 40, 0.7); border: 1px solid #5a4428; padding: 10px; margin-bottom: 10px; border-radius: 5px; display: flex; align-items: center; justify-content: space-between; }
+        .sym-info { flex-grow: 1; margin-left: 15px;}
+        .sym-name { font-family: 'Cinzel', serif; font-size: 18px; color: #d4af37; font-weight: bold;}
+        .progress-bar { width: 100%; height: 10px; background: #000; border: 1px solid #5a4428; border-radius: 5px; overflow: hidden; margin-top: 5px;}
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #8a6d3b, #d4af37); width: 0%; transition: width 0.3s; box-shadow: 0 0 10px #d4af37;}
+
+        .diary-stat-box { background: rgba(0,0,0,0.4); border: 1px solid #5a4428; padding: 10px; border-radius: 5px; flex: 1; margin: 0 5px; text-align: center; }
+        .diary-stat-val { color: #d4af37; font-size: 20px; font-weight: bold; font-family: 'Cinzel', serif; text-shadow: 0 0 10px rgba(212,175,55,0.5);}
+        
+        .ach-card { background: rgba(20, 25, 40, 0.7); border: 1px solid #3a2b1a; padding: 15px; border-radius: 5px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: 0.3s;}
+        .ach-card.unlocked { border-color: #d4af37; box-shadow: inset 0 0 20px rgba(212,175,55,0.2); }
+        
+        .ending-card { background: rgba(20, 25, 40, 0.7); border: 1px solid #5a4428; padding: 15px; border-radius: 5px; margin-bottom: 10px; }
+        .ending-card h3 { color: #d4af37; font-family: 'Cinzel', serif; margin-top: 0; font-size: 18px;}
+        .req-status { font-weight: bold; color: #ff6b6b; text-shadow: 0 0 5px rgba(255,0,0,0.5);}
+        .req-done { color: #81c784; font-weight: bold;}
+
+        .tabs-container { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; justify-content: center; }
+        .tab-btn { background: rgba(10,15,25,0.8); border: 1px solid #5a4428; padding: 6px 12px; border-radius: 15px; font-family: 'Cinzel', serif; font-size: 12px; cursor: pointer; transition: 0.3s; color: #d4af37; }
+        .tab-btn.active, .tab-btn:hover { background: #d4af37; color: #000; border-color: #d4af37;}
+
+        /* TOAST */
+        #toast-container { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; align-items: center; }
+        .toast { background: rgba(10,15,25,0.96); border: 1px solid #d4af37; color: #d4af37; padding: 12px 24px; border-radius: 8px; font-family: 'Cinzel', serif; font-size: 14px; box-shadow: 0 0 25px rgba(0,0,0,0.9); max-width: 380px; text-align: center; backdrop-filter: blur(10px); animation: toastIn 0.3s ease; }
+        .toast.success { border-color: #4caf50; color: #81c784; }
+        .toast.error   { border-color: #ff6b6b; color: #ff8a80; }
+        .toast.reward  { border-color: #ffd700; color: #ffd700; box-shadow: 0 0 30px rgba(255,215,0,0.4); }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            .main-title { font-size: 2em; letter-spacing: 4px; }
+            .doors-container { grid-template-columns: repeat(2, 1fr); }
+            .timer-display { font-size: 3em; }
+            .character-sprite { height: 60%; bottom: 25%; }
+            .dialogue-box { padding: 15px 20px; max-height: 50vh; }
+            .dialogue-text { font-size: 16px; }
+            .choice-btn { font-size: 15px; padding: 10px 15px; }
+            .top-bar { justify-content: center; }
+            .top-btn { font-size: 11px; padding: 6px 8px; }
+            .calendar-day { font-size: 12px; }
+            #pet-owl { font-size: 45px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="moon"></div>
+    <div id="toast-container"></div>
+
+    <div id="pet-container" onclick="openPetMenu()">
+        <div id="pet-owl">🥚</div>
+        <div id="pet-name">Яйцо</div>
+    </div>
+
+    <div class="top-bar">
+        <div>
+            <button class="top-btn" onclick="openDiary()">📖 Дневник</button>
+            <button class="top-btn" onclick="openAchievements()">🏆 Достижения</button>
+        </div>
+        <div>
+            <button class="top-btn" onclick="openInventory()" style="border-color: #ff69b4; color: #ff69b4;">🎒 Инвентарь</button>
+            <button class="top-btn" onclick="openShop()" style="border-color: #ffd700; color: #ffd700;">🛒 Магазин</button>
+            <button class="top-btn" onclick="openQuests()" style="border-color: #00fa9a; color: #00fa9a;">📜 Задания</button>
+            <button class="top-btn" id="music-btn" onclick="openMusicMenu()">🎵 Звуки</button>
+            <button class="top-btn" onclick="openEndings()">🔮 Концовки</button>
+            <button class="top-btn" onclick="openSympathies()" style="border-color: #ff69b4; color: #ff69b4;">💖 Симпатии</button>
+            <button class="top-btn" onclick="logout()" style="border-color: #ff6b6b; color: #ff6b6b;">🚪 Выйти</button>
+        </div>
+    </div>
+
+    <div id="secret-btn" onclick="triggerSecret()">🌀</div>
+
+    <div id="login-screen" class="screen active">
+        <div class="main-title">The Marauders</div>
+        <div class="main-subtitle">Era</div>
+        <div style="font-style: italic; color: #d4af37; margin-bottom: 30px; font-size: 18px; z-index: 2; text-align:center; text-shadow: 0 2px 5px #000;">"Шалость удалась,<br>но экзамены еще нет"</div>
+        <input type="text" id="username-input" placeholder="Твое имя..." maxlength="15">
+        <button class="start-btn" onclick="login()">Войти в Хогвартс</button>
+    </div>
+
+    <div id="goal-screen" class="screen">
+        <h1 style="font-family: 'Cinzel'; color: #d4af37; letter-spacing: 2px; z-index:2; text-shadow: 0 0 15px #000; font-size: 28px; text-align:center;">Привет, <span id="greeting-name"></span></h1>
+        <div style="font-style: italic; color: #e8dcc0; margin-bottom: 10px; font-size: 18px; z-index:2; text-shadow: 0 2px 5px #000; text-align:center;">Установи лимит учебы на сегодня</div>
+        <div style="color: #ffd700; font-size: 20px; font-family: 'Cinzel'; margin-bottom: 15px; z-index:2; text-shadow: 0 0 10px #000;">Кошелек: <span id="galleons-display">0</span> Галлеонов</div>
+        <div style="z-index:2; display:flex; align-items:center; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 10px; border: 1px solid #5a4428;">
+            <input type="number" id="goal-hours" placeholder="Часы" min="0" max="24">
+            <span style="font-size:24px; color:#d4af37; font-weight:bold; margin:0 5px;">:</span>
+            <input type="number" id="goal-minutes" placeholder="Мин" min="0" max="59">
+        </div>
+        <button class="start-btn" onclick="setCustomGoal()">Начать день</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div class="timer-display" id="timer">00:00</div>
+        <div class="session-info" id="session-info">Отучено: 0 / 0 мин</div>
+        
+        <button class="game-quests-btn" onclick="openQuests()">📜 Открыть задания</button>
+
+        <div class="doors-container" id="doors-container"></div>
+        <button class="top-btn" onclick="finishDay()" style="border-color: #ff6b6b; color: #ff6b6b; z-index:2; background:rgba(50,0,0,0.8);">Закончить день</button>
+    </div>
+
+    <div id="vn-screen">
+        <img id="vn-avatar-left" class="character-sprite char-left" src="" alt="Left" style="display:none;" onerror="this.style.display='none'">
+        <img id="vn-avatar-right" class="character-sprite char-right" src="" alt="Right" style="display:none;" onerror="this.style.display='none'">
+        <div class="dialogue-box">
+            <div class="speaker-name" id="vn-speaker">Имя</div>
+            <div class="dialogue-text" id="vn-text">Текст...</div>
+            <div class="choices-container" id="vn-choices"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="inventory-modal">
+        <h2>🎒 Инвентарь</h2>
+        <div id="inventory-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <button class="close-modal" onclick="document.getElementById('inventory-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="sympathies-modal">
+        <h2>💖 Симпатии</h2>
+        <div id="sympathies-list"></div>
+        <button class="close-modal" onclick="document.getElementById('sympathies-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="diary-modal">
+        <h2>📖 Дневник Мародера</h2>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; margin-bottom: 15px;">
+            <div class="diary-stat-box" style="min-width:45%; margin-bottom:10px;">Всего: <br><span id="diary-total" class="diary-stat-val">0 ч</span></div>
+            <div class="diary-stat-box" style="min-width:45%; margin-bottom:10px;">За месяц: <br><span id="diary-month" class="diary-stat-val">0 ч</span></div>
+            <div class="diary-stat-box" style="min-width:45%;">Сегодня: <br><span id="diary-today" class="diary-stat-val">0 ч</span></div>
+            <div class="diary-stat-box" style="min-width:45%;">Стрик: <br><span id="diary-streak" class="diary-stat-val">0 🔥</span></div>
+        </div>
+        
+        <div class="calendar-header-bar">
+            <button class="calendar-nav-btn" onclick="changeMonth(-1)">◀</button>
+            <div class="calendar-title" id="calendar-title">Октябрь 2026</div>
+            <button class="calendar-nav-btn" onclick="changeMonth(1)">▶</button>
+        </div>
+
+        <div class="calendar-grid" id="calendar-header">
+            <div class="calendar-header">Пн</div><div class="calendar-header">Вт</div><div class="calendar-header">Ср</div>
+            <div class="calendar-header">Чт</div><div class="calendar-header">Пт</div><div class="calendar-header">Сб</div>
+            <div class="calendar-header">Вс</div>
+        </div>
+        <div class="calendar-grid" id="calendar-body"></div>
+        <div style="font-size:12px; color:#aaa; text-align:center; margin-bottom:10px;">Бронза: до 30 мин | Серебро: 30-90 мин | Золото: 90+ мин</div>
+
+        <div style="display:flex; gap:10px; margin-top:10px;">
+            <button class="close-modal" style="flex:1;" onclick="exportSave()">💾 Скачать сейв</button>
+            <button class="close-modal" style="flex:1;" onclick="importSave()">📥 Загрузить сейв</button>
+        </div>
+        <button class="close-modal" onclick="document.getElementById('diary-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="achievements-modal">
+        <h2>🏆 Достижения</h2>
+        <div id="achievements-list" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px;"></div>
+        <button class="close-modal" onclick="document.getElementById('achievements-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="endings-modal">
+        <h2>🔮 Концовки</h2>
+        <div class="tabs-container" id="endings-tabs">
+            <button class="tab-btn active" onclick="filterEndings('all', this)">Все</button>
+            <button class="tab-btn" onclick="filterEndings('sirius', this)">Сириус</button>
+            <button class="tab-btn" onclick="filterEndings('remus', this)">Ремус</button>
+            <button class="tab-btn" onclick="filterEndings('james', this)">Джеймс</button>
+            <button class="tab-btn" onclick="filterEndings('lily', this)">Лили</button>
+            <button class="tab-btn" onclick="filterEndings('snape', this)">Снейп</button>
+            <button class="tab-btn" onclick="filterEndings('mcgonagall', this)">Макгонагалл</button>
+            <button class="tab-btn" onclick="filterEndings('poly_sr', this)">Поли (С+Р)</button>
+            <button class="tab-btn" onclick="filterEndings('poly_jl', this)">Поли (Д+Л)</button>
+        </div>
+        <div class="endings-list" id="endings-list-container" style="max-height: 300px; overflow-y: auto; padding-right:5px;"></div>
+        <button class="close-modal" onclick="document.getElementById('endings-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="music-modal">
+        <h2>🎵 Звуки и Музыка</h2>
+        <p style="text-align:center; color:#d4af37; margin-bottom:15px;">Нажми кнопку ниже, чтобы разрешить браузеру воспроизведение звука.</p>
+        <div class="volume-control">
+            <label>🎵 Музыка:</label>
+            <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.3" oninput="AudioEngine.updateVolumes()">
+        </div>
+        <div class="volume-control">
+            <label>🌬️ Эмбиент:</label>
+            <input type="range" id="ambient-volume" min="0" max="1" step="0.05" value="0.25" oninput="AudioEngine.updateVolumes()">
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom:20px;">
+            <button class="choice-btn" style="text-align:center; border-color: #00ffcc; color: #00ffcc;" onclick="AudioEngine.init()">🔊 Включить аудио</button>
+            <button class="choice-btn" style="text-align:center;" onclick="AudioEngine.toggleMusic('hp')">🎹 Тема Хогвартса</button>
+            <button class="choice-btn" style="text-align:center;" onclick="AudioEngine.toggleMusic('lofi')">🎧 Lofi Бит</button>
+            <button class="choice-btn" style="text-align:center;" onclick="AudioEngine.toggleAmbient('fire')">🔥 Камин</button>
+            <button class="choice-btn" style="text-align:center;" onclick="AudioEngine.toggleAmbient('magic')">✨ Магия</button>
+            <button class="choice-btn" style="text-align:center; border-color: #ff6b6b; color: #ff6b6b; grid-column: 1 / -1;" onclick="AudioEngine.stopAll()">🔇 Выключить всё</button>
+        </div>
+        <button class="close-modal" onclick="document.getElementById('music-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="shop-modal">
+        <h2>🛒 Косой Переулок</h2>
+        <div style="text-align:center; color:#ffd700; font-size:20px; margin-bottom:15px; font-family:'Cinzel';">Твой кошелек: <span id="shop-galleons">0</span> G</div>
+        <div class="shop-tabs">
+            <button class="shop-tab active" onclick="filterShop('food', this)">🍎 Еда</button>
+            <button class="shop-tab" onclick="filterShop('clothes', this)">🎩 Одежда</button>
+            <button class="shop-tab" onclick="filterShop('pets', this)">🐾 Питомцы</button>
+            <button class="shop-tab" onclick="filterShop('misc', this)">✨ Артефакты</button>
+        </div>
+        <div class="shop-grid" id="shop-items"></div>
+        <button class="close-modal" onclick="document.getElementById('shop-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="quests-modal">
+        <h2>📜 Ежедневные Задания</h2>
+        <div id="quests-list"></div>
+        <button class="close-modal" onclick="document.getElementById('quests-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <div class="modal" id="pet-modal">
+        <h2>🐾 Твой питомец</h2>
+        <div style="text-align:center; font-size:80px; margin-bottom:10px;" id="pet-modal-emoji">🥚</div>
+        <div style="text-align:center; font-family:'Cinzel'; color:#d4af37; font-size:20px; margin-bottom:10px;" id="pet-modal-name">Яйцо</div>
+        <div style="text-align:center; color:#fff; margin-bottom:15px;" id="pet-modal-status">Скоро вылупится...</div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;" id="pet-actions">
+            <button class="shop-btn" onclick="interactWithPet()">Погладить</button>
+        </div>
+        <button class="close-modal" onclick="document.getElementById('pet-modal').style.display='none'">Закрыть</button>
+    </div>
+
+    <script src="endings_data/dialogues.js"></script>
+    <script src="endings_data/events.js"></script>
+    <script src="endings_data/sirius_endings.js"></script>
+    <script src="endings_data/remus_endings.js"></script>
+    <script src="endings_data/james_endings.js"></script>
+    <script src="endings_data/lily_endings.js"></script>
+    <script src="endings_data/snape_endings.js"></script>
+    <script src="endings_data/mcgonagall_endings.js"></script>
+    <script src="endings_data/poly_endings.js"></script>
+    <script src="endings_data/poly_jily_endings.js"></script>
+
+    <script>
+        // ==========================================
+        // БАЗА ДАННЫХ
+        // ==========================================
+        async function getOrCreateUser(username) {
+            if (!sb) return null;
+            let { data, error } = await sb.from('users').select('id').eq('username', username).maybeSingle();
+            if (error) { 
+                console.error("Ошибка SELECT users:", error); 
+                throw new Error("SELECT users: " + error.message); 
+            }
+            if (data) return data.id;
+            
+            let { data: created, error: err2 } = await sb.from('users').insert({ username }).select('id').single();
+            if (err2) { 
+                console.error("Ошибка INSERT users:", err2); 
+                throw new Error("INSERT users: " + err2.message); 
+            }
+            return created.id;
+        }
+
+        async function loadFromDB(username) {
+            if (!sb) return null;
+            const userId = await getOrCreateUser(username);
+            if (!userId) return null;
+
+            const [gs, sym, ach, end, log] = await Promise.all([
+                sb.from('game_states').select('*').eq('user_id', userId).maybeSingle(),
+                sb.from('sympathies').select('*').eq('user_id', userId),
+                sb.from('achievements_unlocked').select('achievement_id').eq('user_id', userId),
+                sb.from('endings_unlocked').select('ending_id').eq('user_id', userId),
+                sb.from('daily_log').select('*').eq('user_id', userId)
+            ]);
+
+            const state = gs.data || {};
+            const symObj = { sirius:0, remus:0, james:0, lily:0, snape:0, mcgonagall:0 };
+            const lvlObj = { sirius:1, remus:1, james:1, lily:1, snape:1, mcgonagall:1 };
+            (sym.data || []).forEach(r => { symObj[r.character] = r.xp; lvlObj[r.character] = r.level; });
+            const dailyLog = {};
+            (log.data || []).forEach(r => dailyLog[r.log_date] = r.minutes);
+
+            return {
+                name: username,
+                totalMinutes: state.total_minutes || 0,
+                todayMinutes: state.today_minutes || 0,
+                streak: state.streak || 0,
+                galleons: state.galleons || 0,
+                totalSessions: state.total_sessions || 0,
+                secretFoundCount: state.secret_found || 0,
+                pet: state.pet || { type:'egg', name:'Яйцо', hatched:false, level:1, exp:0, equipped:null },
+                inventory: state.inventory || {},
+                sym: symObj,
+                levels: lvlObj,
+                achievements: (ach.data || []).map(r => r.achievement_id),
+                unlockedEndings: (end.data || []).map(r => r.ending_id),
+                dailyLog: dailyLog,
+                quests: [], 
+                lastLogin: '',
+                hasMap: false
+            };
+        }
+
+        async function saveToDB(p) {
+            if (!sb) return;
+            try {
+                const userId = await getOrCreateUser(p.name);
+                if (!userId) throw new Error("Не удалось получить ID пользователя");
+
+                const { error: err1 } = await sb.from('game_states').upsert({
+                    user_id: userId,
+                    total_minutes: p.totalMinutes,
+                    today_minutes: p.todayMinutes,
+                    streak: p.streak,
+                    galleons: p.galleons,
+                    total_sessions: p.totalSessions,
+                    secret_found: p.secretFoundCount || 0,
+                    pet: p.pet,
+                    inventory: p.inventory || {},
+                    updated_at: new Date().toISOString()
+                });
+                if (err1) throw new Error("game_states: " + err1.message);
+
+                const symRows = Object.keys(p.sym).map(k => ({ user_id: userId, character: k, xp: p.sym[k], level: p.levels[k] }));
+                const { error: err2 } = await sb.from('sympathies').upsert(symRows);
+                if (err2) throw new Error("sympathies: " + err2.message);
+
+                const logRows = Object.keys(p.dailyLog).map(d => ({ user_id: userId, log_date: d, minutes: p.dailyLog[d] }));
+                if (logRows.length) {
+                    const { error: err3 } = await sb.from('daily_log').upsert(logRows);
+                    if (err3) throw new Error("daily_log: " + err3.message);
+                }
+                
+                if (p.achievements.length) {
+                    const { error: err4 } = await sb.from('achievements_unlocked').upsert(p.achievements.map(id => ({ user_id: userId, achievement_id: id })), { ignoreDuplicates: true });
+                    if (err4) console.warn("achievements:", err4.message);
+                }
+                if (p.unlockedEndings.length) {
+                    const { error: err5 } = await sb.from('endings_unlocked').upsert(p.unlockedEndings.map(id => ({ user_id: userId, ending_id: id })), { ignoreDuplicates: true });
+                    if (err5) console.warn("endings:", err5.message);
+                }
+                
+                console.log("✅ Успешно сохранено в БД!");
+            } catch(e) { 
+                console.error('❌ Ошибка БД:', e); 
+                // Не показываем ошибку пользователю, если это сетевая проблема
+                if (!e.message.includes('Failed to fetch')) {
+                    showToast("Ошибка БД: " + e.message, 'error');
+                }
+            }
+        }
+
+        // ==========================================
+        // АУДИО И ЗВУКИ
+        // ==========================================
+        const AudioEngine = {
+            ctx: null, musicGain: null, ambientGain: null,
+            isPlaying: { hp: false, lofi: false, fire: false, magic: false },
+            timers: { hp: null, lofi: null, magic: null, fire: null },
+            activeNodes: [],
+
+            init() {
+                if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+                try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+                catch(e) { showToast('Аудио недоступно', 'error'); return; }
+                this.musicGain = this.ctx.createGain(); this.ambientGain = this.ctx.createGain();
+                const lowpass = this.ctx.createBiquadFilter(); lowpass.type = 'lowpass'; lowpass.frequency.value = 8000;
+                this.musicGain.connect(lowpass); lowpass.connect(this.ctx.destination);
+                this.ambientGain.connect(this.ctx.destination);
+                this.updateVolumes(); playSound('ding');
+            },
+            updateVolumes() {
+                if (!this.ctx) return;
+                const mVol = parseFloat(document.getElementById('music-volume').value) || 0.3;
+                const aVol = parseFloat(document.getElementById('ambient-volume').value) || 0.25;
+                this.musicGain.gain.setTargetAtTime(mVol, this.ctx.currentTime, 0.1);
+                this.ambientGain.gain.setTargetAtTime(aVol, this.ctx.currentTime, 0.1);
+            },
+            toggleMusic(type) { this.init(); if (!this.ctx) return; if (this.isPlaying[type]) this.stopMusic(type); else { this.stopAllMusic(); this.playMusic(type); } },
+            playMusic(type) { this.isPlaying[type] = true; if (type === 'hp') this.playHPTheme(); if (type === 'lofi') this.playLofi(); showToast(`▶ Включено`, 'info'); },
+            stopMusic(type) { this.isPlaying[type] = false; clearTimeout(this.timers[type]); this.stopNodes(type); },
+            stopAllMusic() { this.stopMusic('hp'); this.stopMusic('lofi'); },
+            playHPTheme() {
+                const notes = [{f:329.63,d:0.4},{f:440.00,d:0.4},{f:523.25,d:0.4},{f:493.88,d:0.4},{f:440.00,d:0.8},{f:659.25,d:0.4},{f:587.33,d:0.4},{f:493.88,d:1.2}];
+                const playSeq = () => {
+                    if (!this.isPlaying['hp']) return;
+                    let t = this.ctx.currentTime, total = 0;
+                    notes.forEach(n => {
+                        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                        osc.type = 'sine'; osc.frequency.value = n.f;
+                        gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(0.2, t + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+                        osc.connect(gain); gain.connect(this.musicGain); osc.start(t); osc.stop(t + n.d);
+                        this.activeNodes.push({type:'hp', node:osc}); t += n.d; total += n.d;
+                    });
+                    this.timers['hp'] = setTimeout(playSeq, total * 1000 + 500);
+                };
+                playSeq();
+            },
+            playLofi() {
+                const bpm = 80, beat = 60 / bpm;
+                const bufferSize = this.ctx.sampleRate * 2; const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0); for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const vinyl = this.ctx.createBufferSource(); vinyl.buffer = buffer; vinyl.loop = true;
+                const vFilter = this.ctx.createBiquadFilter(); vFilter.type = 'bandpass'; vFilter.frequency.value = 1000;
+                const vGain = this.ctx.createGain(); vGain.gain.value = 0.02;
+                vinyl.connect(vFilter); vFilter.connect(vGain); vGain.connect(this.musicGain); vinyl.start();
+                this.activeNodes.push({type:'lofi', node:vinyl});
+                const playLoop = () => {
+                    if (!this.isPlaying['lofi']) return;
+                    let t = this.ctx.currentTime;
+                    this.playDrum(t, 150, 0.1, 'kick'); this.playDrum(t + beat*2.5, 150, 0.1, 'kick');
+                    this.playDrum(t + beat, 300, 0.1, 'snare'); this.playDrum(t + beat*3, 300, 0.1, 'snare');
+                    for (let i = 0; i < 4; i++) this.playDrum(t + i*beat, 8000, 0.05, 'hat');
+                    const chords = [{root:146.83, notes:[220,261.63,329.63,392]},{root:196, notes:[246.94,293.66,349.23,392]},{root:130.81, notes:[196,246.94,329.63,392]},{root:110, notes:[164.81,220,261.63,329.63]}];
+                    const chord = chords[Math.floor(Math.random() * chords.length)];
+                    this.playBass(chord.root, t, beat * 2); chord.notes.forEach(f => this.playChord(f, t, beat * 4));
+                    this.timers['lofi'] = setTimeout(playLoop, beat * 4 * 1000);
+                };
+                playLoop();
+            },
+            playDrum(time, freq, duration, type) {
+                const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                osc.type = type === 'hat' ? 'square' : 'sine'; osc.frequency.setValueAtTime(freq, time);
+                if (type === 'kick') osc.frequency.exponentialRampToValueAtTime(40, time + duration);
+                gain.gain.setValueAtTime(type === 'hat' ? 0.03 : 0.4, time); gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+                osc.connect(gain); gain.connect(this.musicGain); osc.start(time); osc.stop(time + duration);
+                this.activeNodes.push({type:'lofi', node:osc});
+            },
+            playBass(freq, time, duration) {
+                const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                osc.type = 'triangle'; osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.3, time); gain.gain.exponentialRampToValueAtTime(0.01, time + duration);
+                osc.connect(gain); gain.connect(this.musicGain); osc.start(time); osc.stop(time + duration);
+                this.activeNodes.push({type:'lofi', node:osc});
+            },
+            playChord(freq, time, duration) {
+                const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain(); const filter = this.ctx.createBiquadFilter();
+                osc.type = 'sine'; osc.frequency.value = freq; filter.type = 'lowpass'; filter.frequency.value = 1200;
+                gain.gain.setValueAtTime(0, time); gain.gain.linearRampToValueAtTime(0.08, time + 0.1); gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+                osc.connect(filter); filter.connect(gain); gain.connect(this.musicGain); osc.start(time); osc.stop(time + duration);
+                this.activeNodes.push({type:'lofi', node:osc});
+            },
+            toggleAmbient(type) { this.init(); if (!this.ctx) return; if (this.isPlaying[type]) this.stopAmbient(type); else this.playAmbient(type); },
+            playAmbient(type) { this.isPlaying[type] = true; if (type === 'fire') this.playFire(); if (type === 'magic') this.playMagic(); },
+            stopAmbient(type) { this.isPlaying[type] = false; clearTimeout(this.timers[type]); this.stopNodes(type); },
+            playFire() {
+                const bufferSize = this.ctx.sampleRate * 2; const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0); for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = this.ctx.createBufferSource(); noise.buffer = buffer; noise.loop = true;
+                const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 800;
+                const gain = this.ctx.createGain(); gain.gain.value = 0.5;
+                noise.connect(filter); filter.connect(gain); gain.connect(this.ambientGain); noise.start();
+                this.activeNodes.push({type:'fire', node:noise});
+                const crackle = () => {
+                    if (!this.isPlaying['fire']) return;
+                    const osc = this.ctx.createOscillator(); const cGain = this.ctx.createGain();
+                    osc.type = 'square'; osc.frequency.value = Math.random() * 1000 + 200;
+                    cGain.gain.setValueAtTime(Math.random() * 0.3, this.ctx.currentTime); cGain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.05);
+                    osc.connect(cGain); cGain.connect(this.ambientGain); osc.start(); osc.stop(this.ctx.currentTime + 0.05);
+                    this.activeNodes.push({type:'fire', node:osc}); this.timers['fire'] = setTimeout(crackle, Math.random() * 300 + 50);
+                };
+                crackle();
+            },
+            playMagic() {
+                const sparkle = () => {
+                    if (!this.isPlaying['magic']) return;
+                    const freqs = [1500, 2000, 2500, 3000]; const f = freqs[Math.floor(Math.random() * freqs.length)];
+                    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(f, this.ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(f * 1.5, this.ctx.currentTime + 0.4);
+                    gain.gain.setValueAtTime(0.05, this.ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.5);
+                    osc.connect(gain); gain.connect(this.ambientGain); osc.start(); osc.stop(this.ctx.currentTime + 0.5);
+                    this.activeNodes.push({type:'magic', node:osc}); this.timers['magic'] = setTimeout(sparkle, Math.random() * 800 + 200);
+                };
+                sparkle();
+            },
+            stopNodes(type) { this.activeNodes = this.activeNodes.filter(n => { if (n.type === type) { try { n.node.stop(); } catch(e){} return false; } return true; }); },
+            stopAll() { this.stopAllMusic(); this.stopAmbient('fire'); this.stopAmbient('magic'); showToast('🔇 Звуки выключены', 'info'); }
+        };
+
+        function openMusicMenu() { document.getElementById('music-modal').style.display = 'block'; }
+
+        let audioCtx = null;
+        function ensureAudioCtx() {
+            if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return null; } }
+            if (audioCtx.state === 'suspended') audioCtx.resume(); return audioCtx;
+        }
+        function playSound(type) {
+            const ctx = ensureAudioCtx(); if (!ctx) return;
+            try {
+                const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination);
+                if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(600, ctx.currentTime); gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1); osc.start(); osc.stop(ctx.currentTime + 0.1); } 
+                else if (type === 'ding') { osc.type = 'triangle'; osc.frequency.setValueAtTime(800, ctx.currentTime); osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.2); gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5); osc.start(); osc.stop(ctx.currentTime + 0.5); } 
+                else if (type === 'buy') { osc.type = 'square'; osc.frequency.setValueAtTime(400, ctx.currentTime); osc.frequency.setValueAtTime(600, ctx.currentTime + 0.1); osc.frequency.setValueAtTime(800, ctx.currentTime + 0.2); gain.gain.setValueAtTime(0.1, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4); osc.start(); osc.stop(ctx.currentTime + 0.4); }
+            } catch(e) {}
+        }
+
+        // ==========================================
+        // УВЕДОМЛЕНИЯ
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (type !== 'info' ? ' ' + type : '');
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        const notifyQueue = []; let isShowingNotify = false;
+        function queueNotify(message, type = 'reward') {
+            notifyQueue.push({ message, type }); if (!isShowingNotify) showNextNotify();
+        }
+        function showNextNotify() {
+            if (notifyQueue.length === 0) { isShowingNotify = false; return; }
+            isShowingNotify = true; const { message, type } = notifyQueue.shift();
+            showToast(message, type); setTimeout(showNextNotify, 1200);
+        }
+
+        // ==========================================
+        // ИГРОВЫЕ ДАННЫЕ
+        // ==========================================
+        const defaultPlayer = () => ({
+            name: "", totalMinutes: 0, todayMinutes: 0, dailyLog: {}, streak: 0, lastLogin: "",
+            sym: { sirius:0, remus:0, james:0, lily:0, snape:0, mcgonagall:0 },
+            levels: { sirius:1, remus:1, james:1, lily:1, snape:1, mcgonagall:1 },
+            achievements: [], unlockedEndings: [], totalSessions: 0, galleons: 0,
+            pet: { type: 'egg', name: 'Яйцо', hatched: false, level: 1, exp: 0, equipped: null },
+            hasMap: false, quests: [], secretFoundCount: 0,
+            inventory: {}
+        });
+
+        let player = defaultPlayer();
+
+        function ensurePlayerShape() {
+            const def = defaultPlayer();
+            if (!player.sym) player.sym = { ...def.sym };
+            if (!player.levels) player.levels = { ...def.levels };
+            for (const k of ['sirius','remus','james','lily','snape','mcgonagall']) {
+                if (typeof player.sym[k] !== 'number') player.sym[k] = 0;
+                if (typeof player.levels[k] !== 'number') player.levels[k] = 1;
+            }
+            if (!Array.isArray(player.achievements)) player.achievements = [];
+            if (!Array.isArray(player.unlockedEndings)) player.unlockedEndings = [];
+            if (!Array.isArray(player.quests)) player.quests = [];
+            if (!player.dailyLog || typeof player.dailyLog !== 'object') player.dailyLog = {};
+            if (!player.pet) player.pet = { ...def.pet };
+            if (!player.inventory) player.inventory = {};
+            if (typeof player.totalMinutes !== 'number') player.totalMinutes = 0;
+            if (typeof player.todayMinutes !== 'number') player.todayMinutes = 0;
+            if (typeof player.galleons !== 'number') player.galleons = 0;
+            if (typeof player.totalSessions !== 'number') player.totalSessions = 0;
+            if (typeof player.streak !== 'number') player.streak = 0;
+            if (typeof player.secretFoundCount !== 'number') player.secretFoundCount = 0;
+            if (typeof player.hasMap !== 'boolean') player.hasMap = false;
+        }
+
+        let originalGoal = 0, currentGoal = 0, studiedTodaySession = 0;
+        let currentTimer = null, isStudying = false, secretInterval = null, typeWriterInterval = null;
+        let currentEventData = null;
+        let chatSlide = 1, chatXP = 0, chatChar = "";
+        let lastPetTime = 0;
+        let displayDate = new Date();
+
+        const charNames = { sirius: "Сириус Блэк", remus: "Ремус Люпин", james: "Джеймс Поттер", lily: "Лили Эванс", snape: "Северус Снейп", mcgonagall: "Профессор Макгонагалл", poly_sirius_remus: "Сириус и Ремус", poly_james_lily: "Джеймс и Лили" };
+        const allChars = ['sirius','remus','james','lily','snape','mcgonagall','poly_sirius_remus','poly_james_lily'];
+
+        const achievementsList = [
+            { id:'t1', title:'Искра', desc:'1 мин', icon:'✨', max:1, type:'total' },
+            { id:'t15', title:'Первый шаг', desc:'15 мин', icon:'👣', max:15, type:'total' },
+            { id:'t60', title:'Час пробил', desc:'1 час', icon:'⌛', max:60, type:'total' },
+            { id:'t180', title:'Зубрила', desc:'3 часа', icon:'📚', max:180, type:'total' },
+            { id:'t600', title:'Десять часов', desc:'10 ч', icon:'🦉', max:600, type:'total' },
+            { id:'s1', title:'Начало', desc:'1 день', icon:'🔥', max:1, type:'streak' },
+            { id:'s3', title:'Привычка', desc:'3 дня', icon:'🔥', max:3, type:'streak' },
+            { id:'s7', title:'Неделя', desc:'7 дней', icon:'🔥', max:7, type:'streak' },
+            { id:'sess10', title:'Трудяга', desc:'10 сессий', icon:'⏱️', max:10, type:'sessions' },
+            { id:'sir2', title:'Друг Бродяги', desc:'2 ур. Сириус', icon:'🐺', max:2, type:'lvl_sirius' },
+            { id:'rem2', title:'Друг Лунатика', desc:'2 ур. Ремус', icon:'🌕', max:2, type:'lvl_remus' },
+            { id:'jam2', title:'Друг Сохатого', desc:'2 ур. Джеймс', icon:'🦌', max:2, type:'lvl_james' },
+            { id:'lil2', title:'Друг Лили', desc:'2 ур. Лили', icon:'🌺', max:2, type:'lvl_lily' },
+            { id:'sna2', title:'Уважение Снейпа', desc:'2 ур. Снейп', icon:'🐍', max:2, type:'lvl_snape' },
+            { id:'mac2', title:'Любимица Макгонагалл', desc:'2 ур. Макгонагалл', icon:'🐈‍⬛', max:2, type:'lvl_mcgonagall' },
+            { id:'poly', title:'Сложный выбор', desc:'3 ур. С+Р', icon:'💖', max:3, type:'poly_sr' },
+            { id:'poly_jily', title:'Золотая троица', desc:'3 ур. Д+Л', icon:'💛', max:3, type:'poly_jl' },
+            { id:'sec1', title:'Кладоискатель', desc:'1 тайный ход', icon:'🌀', max:1, type:'secret' },
+            { id:'end1', title:'Первая концовка', desc:'1 концовка', icon:'🔮', max:1, type:'endings' }
+        ];
+
+        function getAchievementValue(ach) {
+            switch (ach.type) {
+                case 'total': return player.totalMinutes;
+                case 'streak': return player.streak;
+                case 'sessions': return player.totalSessions;
+                case 'lvl_sirius': return player.levels.sirius;
+                case 'lvl_remus': return player.levels.remus;
+                case 'lvl_james': return player.levels.james;
+                case 'lvl_lily': return player.levels.lily;
+                case 'lvl_snape': return player.levels.snape;
+                case 'lvl_mcgonagall': return player.levels.mcgonagall;
+                case 'poly_sr': return Math.min(player.levels.sirius, player.levels.remus);
+                case 'poly_jl': return Math.min(player.levels.james, player.levels.lily);
+                case 'secret': return player.secretFoundCount || 0;
+                case 'endings': return player.unlockedEndings.length;
+                default: return 0;
+            }
+        }
+
+        const shopItems = [
+            { id:'food_choc', name:'Шоколадная лягушка', desc:'+20 опыта питомцу.', price:10, icon:'🍫', cat:'food' },
+            { id:'food_pumpkin', name:'Тыквенный сок', desc:'+30 опыта питомцу.', price:15, icon:'🎃', cat:'food' },
+            { id:'food_cake', name:'Тыквенный пирог', desc:'+50 опыта питомцу.', price:30, icon:'🥧', cat:'food' },
+            { id:'food_candy', name:'Берти Боттс', desc:'+40 опыта питомцу.', price:20, icon:'🍬', cat:'food' },
+            { id:'food_butterbeer', name:'Сливочное пиво', desc:'+60 опыта питомцу.', price:40, icon:'🍺', cat:'food' },
+            { id:'food_cauldron', name:'Котёл-кейк', desc:'+80 опыта питомцу.', price:50, icon:'🧁', cat:'food' },
+            { id:'hat_wizard', name:'Шляпа волшебника', desc:'+5 XP питомцу при поглаживании.', price:30, icon:'🎩', cat:'clothes' },
+            { id:'scarf', name:'Шарф Гриффиндора', desc:'Больше шанс бонуса времени.', price:25, icon:'🧣', cat:'clothes' },
+            { id:'glasses', name:'Круглые очки', desc:'+10% к опыту от еды.', price:40, icon:'👓', cat:'clothes' },
+            { id:'bowtie', name:'Золотой бантик', desc:'Просто милашка.', price:15, icon:'🎀', cat:'clothes' },
+            { id:'robe', name:'Мантия ученика', desc:'Стильный вид (+2 к удаче).', price:60, icon:'🧥', cat:'clothes' },
+            { id:'egg_owl', name:'Яйцо Совы', desc:'Сова. Лучшие бонусы времени.', price:100, icon:'🦉', cat:'pets' },
+            { id:'egg_cat', name:'Яйцо Кота', desc:'Кот. Приносит удачу.', price:80, icon:'🐈‍⬛', cat:'pets' },
+            { id:'egg_dog', name:'Яйцо Собаки', desc:'Пёс. Верный друг.', price:80, icon:'🐕', cat:'pets' },
+            { id:'egg_fox', name:'Яйцо Лиса', desc:'Лис. Хитрый и быстрый.', price:90, icon:'🦊', cat:'pets' },
+            { id:'egg_random', name:'Таинственное яйцо', desc:'Случайный питомец!', price:50, icon:'🥚', cat:'pets' },
+            { id:'quill', name:'Перо Феникса', desc:'Использовать: +10 минут к учебе.', price:50, icon:'🖋️', cat:'misc' },
+            { id:'time_turner', name:'Маховик Времени', desc:'Использовать: +30 минут к учебе.', price:150, icon:'⏳', cat:'misc' },
+            { id:'cloak', name:'Мантия-невидимка', desc:'Использовать: отменяет след. штраф Снейпа.', price:60, icon:'🧙‍♂️', cat:'misc' },
+            { id:'felix', name:'Феликс Фелицис', desc:'Использовать: +50 XP случайному персонажу.', price:70, icon:'🧪', cat:'misc' },
+            { id:'map', name:'Карта Мародеров', desc:'Шанс тайного хода 40% навсегда.', price:200, icon:'🗺️', cat:'misc' }
+        ];
+
+        let cloudSaveTimer = null;
+        function saveUser() {
+            if (!player.name) return;
+            try { localStorage.setItem('hp_data_' + player.name, JSON.stringify(player)); } catch(e) {}
+            updateUI();
+            if (sb && typeof saveToDB === 'function') {
+                clearTimeout(cloudSaveTimer);
+                cloudSaveTimer = setTimeout(() => saveToDB(player).catch(()=>{}), 2000);
+            }
+        }
+
+        function loadUser(name) {
+            player = defaultPlayer();
+            player.name = name;
+            const data = localStorage.getItem('hp_data_' + name);
+            if (data) {
+                try { player = Object.assign(player, JSON.parse(data)); } catch(e) {}
+            }
+            ensurePlayerShape();
+            checkStreak();
+            generateQuests();
+            updateUI();
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (player.name) {
+                try { localStorage.setItem('hp_data_' + player.name, JSON.stringify(player)); } catch(e) {}
+                if (sb && typeof saveToDB === 'function') saveToDB(player).catch(()=>{});
+            }
+        });
+
+        function checkStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+            if (player.lastLogin !== today) {
+                if (player.lastLogin === yesterday.toDateString()) player.streak++; else player.streak = 1;
+                player.lastLogin = today; player.todayMinutes = 0;
+                generateQuests(); saveUser();
+            }
+        }
+
+        function generateQuests() {
+            ensurePlayerShape();
+            const todayStr = new Date().toDateString();
+            if (player.quests.length === 0 || !player.quests[0] || player.quests[0].date !== todayStr) {
+                player.quests = [
+                    { id:1, type:'study', target:60, desc:'Проучись 60 минут', reward:20, progress:0, date:todayStr, done:false },
+                    { id:2, type:'chat', target:3, desc:'Поболтай 3 раза', reward:15, progress:0, date:todayStr, done:false },
+                    { id:3, type:'secret', target:1, desc:'Найди 1 тайный ход', reward:25, progress:0, date:todayStr, done:false }
+                ];
+                saveUser();
+            }
+        }
+
+        function updateQuestProgress(type, amount = 1) {
+            ensurePlayerShape();
+            let changed = false;
+            player.quests.forEach(q => {
+                if (q.type === type && !q.done) {
+                    q.progress += amount;
+                    if (q.progress >= q.target) {
+                        q.done = true; player.galleons += q.reward;
+                        playSound('buy'); queueNotify(`📜 Задание: ${q.desc}! +${q.reward}G`, 'reward');
+                    }
+                    changed = true;
+                }
+            });
+            if (changed) saveUser();
+        }
+
+        function updateUI() {
+            const gd = document.getElementById('galleons-display'); if (gd) gd.innerText = player.galleons;
+            const sg = document.getElementById('shop-galleons'); if (sg) sg.innerText = player.galleons;
+
+            const owlElement = document.getElementById('pet-owl');
+            const nameElement = document.getElementById('pet-name');
+            const modalEmoji = document.getElementById('pet-modal-emoji');
+            const modalName = document.getElementById('pet-modal-name');
+            const modalStatus = document.getElementById('pet-modal-status');
+            const actionsDiv = document.getElementById('pet-actions');
+            if (!owlElement) return;
+
+            if (!player.pet || !player.pet.hatched) {
+                owlElement.innerText = '🥚'; nameElement.innerText = 'Яйцо';
+                if (modalEmoji) modalEmoji.innerText = '🥚'; if (modalName) modalName.innerText = 'Яйцо';
+                if (modalStatus) modalStatus.innerText = "Купи яйцо в магазине.";
+                if (actionsDiv) actionsDiv.innerHTML = `<button class="shop-btn" onclick="openShop()">В Магазин</button>`;
+            } else {
+                let emoji = player.pet.type === 'owl' ? '🦉' : (player.pet.type === 'fox' ? '🦊' : (player.pet.type === 'dog' ? '🐕' : '🐈‍⬛'));
+                if (player.pet.equipped === 'hat_wizard') emoji += '🎩'; 
+                if (player.pet.equipped === 'scarf') emoji += '🧣';
+                if (player.pet.equipped === 'glasses') emoji += '👓';
+                if (player.pet.equipped === 'bowtie') emoji += '🎀';
+                if (player.pet.equipped === 'robe') emoji += '🧥';
+                owlElement.innerText = emoji; nameElement.innerText = player.pet.name;
+                if (modalEmoji) modalEmoji.innerText = emoji; if (modalName) modalName.innerText = player.pet.name;
+                if (modalStatus) modalStatus.innerText = `Уровень ${player.pet.level} | Опыт: ${player.pet.exp}`;
+                if (actionsDiv) actionsDiv.innerHTML = `<button class="shop-btn" onclick="interactWithPet()">Погладить</button>`;
+            }
+        }
+
+        async function login() {
+            const name = document.getElementById('username-input').value.trim();
+            if (!name) return showToast("Введи имя!", 'error');
+            
+            showToast("Загрузка...", 'info');
+            let cloudData = null;
+            if (sb) { 
+                try { 
+                    cloudData = await loadFromDB(name); 
+                } catch(e) { 
+                    console.log("Ошибка загрузки:", e); 
+                    // Если это сетевая ошибка, просто тихо грузим локально
+                    if (!e.message.includes('Failed to fetch')) {
+                        showToast("Облако недоступно: " + e.message, 'error');
+                    }
+                } 
+            }
+            
+            if (cloudData && cloudData.totalMinutes > 0) {
+                player = Object.assign(defaultPlayer(), cloudData);
+                showToast('☁️ Загружено из облака', 'success');
+            } else {
+                loadUser(name);
+            }
+            
+            ensurePlayerShape();
+            localStorage.setItem('hp_current_user', name);
+            showScreen('goal-screen');
+            document.getElementById('greeting-name').innerText = player.name;
+            updateUI();
+            saveUser();
+        }
+
+        function logout() {
+            if (confirm("Выйти? Прогресс сохранится.")) {
+                localStorage.removeItem('hp_current_user'); location.reload();
+            }
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        window.onload = () => {
+            const savedName = localStorage.getItem('hp_current_user');
+            if (savedName) {
+                loadUser(savedName); showScreen('goal-screen');
+                document.getElementById('greeting-name').innerText = player.name;
+            }
+            document.body.addEventListener('click', () => {
+                const ctx = ensureAudioCtx(); if (ctx && ctx.state === 'suspended') ctx.resume();
+            }, { once: true });
+        };
+
+        function openInventory() {
+            playSound('click');
+            const list = document.getElementById('inventory-list'); list.innerHTML = '';
+            let hasItems = false;
+            for (const [id, count] of Object.entries(player.inventory)) {
+                if (count > 0) {
+                    hasItems = true;
+                    const item = shopItems.find(i => i.id === id);
+                    if (item) {
+                        list.innerHTML += `
+                            <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.4); padding:10px; border:1px solid #5a4428; border-radius:5px;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:24px;">${item.icon}</span>
+                                    <div>
+                                        <div style="font-family:'Cinzel'; color:#d4af37; font-size:16px;">${item.name} (x${count})</div>
+                                        <div style="font-size:12px; color:#ccc;">${item.desc}</div>
+                                    </div>
+                                </div>
+                                <button class="shop-btn" style="width:auto; padding:5px 15px;" onclick="useItem('${id}')">Использовать</button>
+                            </div>`;
+                    }
+                }
+            }
+            if (!hasItems) list.innerHTML = '<div style="text-align:center; color:#aaa;">Инвентарь пуст. Купи артефакты в магазине!</div>';
+            document.getElementById('inventory-modal').style.display = 'block';
+        }
+
+        function useItem(id) {
+            if (!player.inventory[id] || player.inventory[id] <= 0) return;
+            
+            if (id === 'quill') {
+                studiedTodaySession += 10; updateSessionInfo();
+                showToast("🖋️ Перо Феникса: +10 минут к учебе!", 'success');
+            } else if (id === 'time_turner') {
+                studiedTodaySession += 30; updateSessionInfo();
+                showToast("⏳ Маховик Времени: +30 минут к учебе!", 'success');
+            } else if (id === 'cloak') {
+                player.hasCloak = true;
+                showToast("🧙‍♂️ Мантия надета! Следующий штраф Снейпа отменен.", 'success');
+            } else if (id === 'felix') {
+                let randomChar = allChars[Math.floor(Math.random() * allChars.length)];
+                if(randomChar === 'snape') randomChar = 'sirius';
+                addSympathy(randomChar, 50);
+                showToast(`🧪 Феликс Фелицис: +50 XP для ${charNames[randomChar]}!`, 'success');
+            }
+            
+            player.inventory[id]--;
+            saveUser();
+            openInventory(); 
+        }
+
+        function openShop() { playSound('click'); filterShop(currentShopCat, document.querySelector('.shop-tab')); document.getElementById('shop-modal').style.display = 'block'; }
+        let currentShopCat = 'food';
+        
+        function filterShop(cat, btn) {
+            currentShopCat = cat; document.querySelectorAll('.shop-tab').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active');
+            const list = document.getElementById('shop-items'); list.innerHTML = '';
+            shopItems.filter(i => i.cat === cat).forEach(item => {
+                const owned = item.cat === 'clothes' && player.pet && player.pet.equipped === item.id;
+                const isMapOwned = item.id === 'map' && player.hasMap;
+                const disabled = owned || isMapOwned;
+                
+                let btnText = 'Купить (' + item.price + 'G)';
+                if (owned) btnText = '✅ Надето';
+                if (isMapOwned) btnText = '✅ Куплено';
+
+                list.innerHTML += `<div class="shop-item"><div style="font-size:30px;">${item.icon}</div><h3>${item.name}</h3><p>${item.desc}</p>
+                    <button class="shop-btn ${disabled ? 'owned' : ''}" onclick="buyItem('${item.id}', ${item.price})" ${disabled ? 'disabled' : ''}>
+                        ${btnText}</button></div>`;
+            });
+        }
+
+        function buyItem(id, price) {
+            if (player.galleons < price) { showToast("Недостаточно Галлеонов!", 'error'); return; }
+            player.galleons -= price; playSound('buy');
+            
+            if (id.startsWith('food_')) {
+                if (!player.pet || !player.pet.hatched) { player.galleons += price; updateUI(); showToast("У тебя нет питомца!", 'error'); return; }
+                let expGain = 20;
+                if (id === 'food_pumpkin') expGain = 30;
+                if (id === 'food_cake') expGain = 50;
+                if (id === 'food_candy') expGain = 40;
+                if (id === 'food_butterbeer') expGain = 60;
+                if (id === 'food_cauldron') expGain = 80;
+                player.pet.exp += expGain; checkPetLevel();
+                showToast(`Питомец получил +${expGain} опыта!`, 'success');
+            } else if (['hat_wizard','scarf','glasses','bowtie','robe'].includes(id)) {
+                if (!player.pet || !player.pet.hatched) { player.galleons += price; updateUI(); showToast("У тебя нет питомца!", 'error'); return; }
+                player.pet.equipped = id; showToast("Питомец примерил обновку!", 'success');
+            } else if (id.startsWith('egg_')) {
+                hatchPet(id.replace('egg_',''));
+            } else if (id === 'map') { 
+                player.hasMap = true; showToast("🗺️ Карта Мародеров куплена!", 'success'); 
+            } else {
+                player.inventory[id] = (player.inventory[id] || 0) + 1;
+                showToast(`✨ ${shopItems.find(i=>i.id===id).name} добавлен в инвентарь!`, 'success');
+            }
+            saveUser(); openShop();
+        }
+
+        function openPetMenu() { document.getElementById('pet-modal').style.display = 'block'; updateUI(); }
+        function hatchPet(type) {
+            if (player.pet.hatched) { showToast("У тебя уже есть питомец!", 'error'); return; }
+            player.pet.hatched = true;
+            if (type === 'random') { const t = ['owl','cat','dog','fox']; player.pet.type = t[Math.floor(Math.random()*t.length)]; } else player.pet.type = type;
+            if (player.pet.type === 'owl') player.pet.name = 'Букля'; else if (player.pet.type === 'cat') player.pet.name = 'Кот'; else if (player.pet.type === 'dog') player.pet.name = 'Пёс'; else player.pet.name = 'Лис';
+            playSound('buy'); showToast(`🎉 Из яйца вылупился ${player.pet.name}!`, 'reward'); saveUser();
+        }
+        function checkPetLevel() {
+            let leveled = false;
+            while (player.pet.exp >= player.pet.level * 100) { player.pet.exp -= player.pet.level * 100; player.pet.level++; leveled = true; }
+            if (leveled) { playSound('ding'); queueNotify(`🐾 Питомец вырос до ${player.pet.level} уровня!`, 'reward'); }
+        }
+        function interactWithPet() {
+            const now = Date.now(); if (now - lastPetTime < 5000) { showToast("Питомец отдыхает.", 'info'); return; }
+            lastPetTime = now; playSound('click');
+            if (!player.pet.hatched) { showToast("Это просто яйцо.", 'info'); return; }
+            const bonusXp = player.pet.equipped === 'hat_wizard' ? 5 : 0; const randomXp = (Math.random() < 0.5 ? 5 : 10) + bonusXp;
+            player.pet.exp += randomXp; checkPetLevel();
+            let randomChar = allChars[Math.floor(Math.random() * allChars.length)]; if (randomChar === 'snape') randomChar = 'sirius';
+            let phrase = "";
+            if (isStudying && Math.random() < (player.pet.equipped === 'scarf' ? 0.8 : 0.5)) {
+                studiedTodaySession += 5; phrase = `Питомец принес записку. (-5 мин к цели)`; updateSessionInfo();
+            } else {
+                addSympathy(randomChar, randomXp); phrase = `Питомец сходил к ${charNames[randomChar] || 'другу'} и принес +${randomXp} XP!`;
+            }
+            const tt = document.createElement('div'); tt.innerText = phrase;
+            tt.style.cssText = 'position:absolute; bottom:90px; left:20px; background:rgba(10,15,25,0.95); color:#d4af37; padding:10px; border-radius:5px; border:1px solid #d4af37; font-family:Cinzel; font-size:14px; z-index:1000; transition:opacity 0.5s; max-width:300px;';
+            document.body.appendChild(tt); setTimeout(() => { tt.style.opacity = '0'; setTimeout(() => tt.remove(), 500); }, 4000);
+            saveUser();
+        }
+
+        function setCustomGoal() {
+            playSound('click'); const h = parseInt(document.getElementById('goal-hours').value) || 0; const m = parseInt(document.getElementById('goal-minutes').value) || 0;
+            if (h === 0 && m === 0) return showToast("Установи время больше нуля!", 'error');
+            originalGoal = (h * 60) + m; currentGoal = originalGoal; studiedTodaySession = 0;
+            showScreen('game-screen'); updateSessionInfo(); generateRandomDoors(); checkEndings();
+        }
+
+        function updateSessionInfo() {
+            let rem = currentGoal - studiedTodaySession; if (rem < 0) rem = 0;
+            document.getElementById('session-info').innerText = `Отучено: ${studiedTodaySession} / ${currentGoal} мин. Осталось: ${rem} мин.`;
+        }
+
+        function generateRandomDoors() {
+            const container = document.getElementById('doors-container'); container.innerHTML = '';
+            if (studiedTodaySession >= currentGoal) return;
+            const shuffled = [...allChars].sort(() => 0.5 - Math.random());
+            shuffled.slice(0, 3).forEach(char => {
+                const door = document.createElement('div'); door.className = 'door';
+                door.onclick = () => { playSound('click'); openDoor(char); };
+                let nameDisplay = char === 'poly_sirius_remus' ? "Сириус и Ремус" : (char === 'poly_james_lily' ? "Джеймс и Лили" : (charNames[char] ? charNames[char].split(' ')[0] : "★"));
+                let doorSymbol = char === 'poly_sirius_remus' ? "🐺🌕" : (char === 'poly_james_lily' ? "🦌🌺" : (charNames[char] ? charNames[char][0] : '★'));
+                door.innerHTML = `<h2 style="position:absolute; top:20%; font-size:35px;">${doorSymbol}</h2><h2>${nameDisplay}</h2>`;
+                container.appendChild(door);
+            });
+        }
+
+        function typeWriter(element, text, speed = 15) {
+            clearInterval(typeWriterInterval); element.textContent = ""; let i = 0; const full = text;
+            typeWriterInterval = setInterval(() => {
+                if (i < full.length) { element.textContent += full.charAt(i); i++; } else clearInterval(typeWriterInterval);
+            }, speed);
+        }
+
+        function startDialogue(char, text, choices) {
+            clearInterval(typeWriterInterval); document.getElementById('vn-screen').style.display = 'flex';
+            const lImg = document.getElementById('vn-avatar-left'), rImg = document.getElementById('vn-avatar-right');
+            lImg.style.display = 'none'; rImg.style.display = 'none'; lImg.src = ''; rImg.src = '';
+            if (char === 'poly_sirius_remus') { lImg.src = 'sirius.png'; lImg.style.display = 'block'; rImg.src = 'remus.png'; rImg.style.display = 'block'; } 
+            else if (char === 'poly_james_lily') { lImg.src = 'james.png'; lImg.style.display = 'block'; rImg.src = 'lily.png'; rImg.style.display = 'block'; } 
+            else { rImg.src = `${char}.png`; rImg.style.display = 'block'; }
+            document.getElementById('vn-speaker').innerText = charNames[char] || "Неизвестный";
+            typeWriter(document.getElementById('vn-text'), text);
+            const cEl = document.getElementById('vn-choices'); cEl.innerHTML = '';
+            setTimeout(() => {
+                choices.forEach(c => {
+                    const btn = document.createElement('button'); btn.className = 'choice-btn'; btn.innerText = c.text;
+                    btn.onclick = () => { playSound('click'); clearInterval(typeWriterInterval); c.action(); };
+                    cEl.appendChild(btn);
+                });
+            }, 600);
+        }
+
+        function closeVN() { clearInterval(typeWriterInterval); document.getElementById('vn-screen').style.display = 'none'; saveUser(); }
+
+        function goStudyAfterDialogue(char) {
+            closeVN();
+            const sessionTimes = [15, 30, 45, 60];
+            let sessionTime = sessionTimes[Math.floor(Math.random() * sessionTimes.length)];
+            const remaining = currentGoal - studiedTodaySession;
+            if (sessionTime > remaining) sessionTime = remaining;
+            if (sessionTime <= 0) { showToast("Цель на сегодня выполнена!", "info"); return; }
+            
+            showToast(`Время пришло! Учеба: ${sessionTime} мин.`, 'success');
+            startStudySession(sessionTime, char);
+        }
+
+        const chatPool = [
+            "«Знаешь, я рад, что мы встретились».", "«Ты сегодня какой-то задумчивый...»", "«Расскажи что-нибудь интересное».",
+            "«А помнишь, как мы в первый раз...»", "«Что нового в Хогвартсе?»", "«Ты выглядишь усталым. Всё в порядке?»",
+            "«Хочешь, сходим в Хогсмид?»", "«Я тут подумал...»", "«Слушай, а как ты относишься к...»",
+            "«Ты мне кое-кого напоминаешь».", "«Без тебя было бы скучно».", "«Ну что, готов к приключениям?»",
+            "«Я ценю, что ты рядом».", "«Что думаешь о последнем матче?»", "«Расскажи, как прошёл день?»"
+        ];
+        
+        const reactionPool = [
+            { text: "«Это так интересно!»" }, { text: "Рассмеяться." }, { text: "«А что ты думаешь?»" }, 
+            { text: "Удивленно приподнять брови." }, { text: "Смущенно улыбнуться." }, { text: "«Я бы сделал(а) так же»." }
+        ];
+
+        function getChatPool(char) { return chatPool; }
+
+        function startChatMiniGame(char) {
+            chatSlide = 1; chatXP = 0; chatChar = char; showChatSlide(); updateQuestProgress('chat');
+        }
+
+        function showChatSlide() {
+            if (chatSlide > 10) {
+                const totalXp = chatXP + 5; addSympathy(chatChar, totalXp);
+                queueNotify(`Разговор окончен! (+${totalXp} XP)`, 'success');
+                goStudyAfterDialogue(chatChar); 
+                return;
+            }
+            const pool = getChatPool(chatChar); const text = pool[Math.floor(Math.random() * pool.length)];
+            const shuffled = [...reactionPool].sort(() => 0.5 - Math.random());
+            const choices = [
+                { text: `${shuffled[0].text} (+1 XP)`, action: () => { chatXP++; chatSlide++; showChatSlide(); } },
+                { text: `${shuffled[1].text} (+1 XP)`, action: () => { chatXP++; chatSlide++; showChatSlide(); } }
+            ];
+            startDialogue(chatChar, text, choices);
+        }
+
+        function openDoor(char) {
+            if (studiedTodaySession >= currentGoal) return showToast("Лимит исчерпан!", 'info');
+            if (window.gameEvents && window.gameEvents[char] && window.gameEvents[char].length > 0) {
+                startEvent(window.gameEvents[char][Math.floor(Math.random() * window.gameEvents[char].length)], char); return;
+            }
+            const lvl = player.levels[char] || 1; let text = "Привет! Давай позанимаемся?";
+            if (window.gameDialogues && window.gameDialogues[char] && window.gameDialogues[char][lvl]) {
+                const dp = window.gameDialogues[char][lvl]; text = dp[Math.floor(Math.random() * dp.length)];
+            }
+            const choices = [];
+            choices.push({ text: "Учиться прямо сейчас", action: () => { goStudyAfterDialogue(char); } });
+            
+            if (char.startsWith('poly_')) {
+                choices.push({ text: "«Побудем вместе» (+XP и учеба)", action: () => { addSympathy(char, 5); goStudyAfterDialogue(char); } });
+            } else if (lvl >= 3 && ['sirius','remus','james','lily'].includes(char)) {
+                choices.push({ text: "«Побудем вместе» (+XP и учеба)", action: () => { addSympathy(char, 5); goStudyAfterDialogue(char); } });
+            } else {
+                choices.push({ text: "Сначала поболтать (10 реплик)", action: () => startChatMiniGame(char) });
+            }
+            if (char === 'snape' && Math.random() > 0.5) {
+                choices.push({ text: "«Вы опять в черном?» (Штраф и учеба)", action: () => { 
+                    if (player.hasCloak) {
+                        player.hasCloak = false;
+                        showToast("Мантия-невидимка спасла вас от штрафа!", 'success');
+                    } else {
+                        currentGoal += 15; showToast("+15 мин к учебе.", 'error'); updateSessionInfo();
+                    }
+                    goStudyAfterDialogue(char); 
+                }});
+            }
+            startDialogue(char, text, choices);
+        }
+
+        function startEvent(event, char) { currentEventData = event; renderEventPage(event.pages[0], char); }
+        function renderEventPage(page, char) {
+            const choices = page.choices.map(c => ({
+                text: c.text,
+                action: () => {
+                    if (c.action === 'study' || c.action === 'end_event') {
+                        if (c.action === 'end_event') addSympathy(char, char.startsWith('poly_') ? 5 : 10);
+                        goStudyAfterDialogue(char); 
+                    } else { renderEventPage(currentEventData.pages[c.nextPage], char); }
+                }
+            }));
+            startDialogue(char, page.text, choices);
+        }
+
+        function startStudySession(minutes, char) {
+            closeVN(); isStudying = true; let timeLeft = minutes * 60;
+            document.getElementById('doors-container').style.display = 'none'; playSound('ding');
+            const secretChance = player.hasMap ? 0.4 : 0.2;
+            clearInterval(secretInterval);
+            secretInterval = setInterval(() => { if (isStudying && Math.random() < secretChance) { document.getElementById('secret-btn').style.display = 'block'; playSound('ding'); } }, 180000);
+            
+            clearInterval(currentTimer);
+            currentTimer = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    document.getElementById('timer').innerText = `${Math.floor(timeLeft/60).toString().padStart(2, '0')}:${(timeLeft%60).toString().padStart(2, '0')}`;
+                    if (timeLeft % 60 === 0) {
+                        player.todayMinutes++; player.totalMinutes++; player.galleons++;
+                        updateQuestProgress('study');
+                        const d = new Date().toISOString().split('T')[0]; player.dailyLog[d] = (player.dailyLog[d] || 0) + 1;
+                        checkAchievements(); checkEndings(); saveUser();
+                    }
+                } else {
+                    clearInterval(currentTimer); clearInterval(secretInterval); document.getElementById('secret-btn').style.display = 'none';
+                    isStudying = false; studiedTodaySession += minutes; player.totalSessions++; updateSessionInfo(); playSound('ding');
+                    showToast(`Сессия окончена! ${minutes} мин. +${minutes} G`, 'success');
+                    document.getElementById('doors-container').style.display = 'grid';
+                    if (studiedTodaySession < currentGoal) generateRandomDoors(); else finishDay();
+                }
+            }, 1000);
+        }
+
+        function finishDay() {
+            if (isStudying) return showToast("Дождись окончания сессии!", 'error');
+            if (studiedTodaySession < currentGoal && !confirm(`Отучено ${studiedTodaySession} из ${currentGoal} мин. Закончить?`)) return;
+            showToast(`День окончен! Итог: ${studiedTodaySession} мин.`, 'success'); showScreen('goal-screen');
+        }
+
+        function addSympathy(char, amount) {
+            if (char === 'poly_sirius_remus') { addSympathy('sirius', amount / 2); addSympathy('remus', amount / 2); return; }
+            if (char === 'poly_james_lily') { addSympathy('james', amount / 2); addSympathy('lily', amount / 2); return; }
+            if (typeof player.sym[char] !== 'number') return;
+            player.sym[char] += amount;
+            let nextThreshold = player.levels[char] === 1 ? 50 : (player.levels[char] === 2 ? 150 : 300);
+            while (player.sym[char] >= nextThreshold && player.levels[char] < 4) {
+                player.levels[char]++; nextThreshold = player.levels[char] === 1 ? 50 : (player.levels[char] === 2 ? 150 : 300);
+                playSound('ding'); queueNotify(`🎉 Новый уровень с ${charNames[char]}!`, 'reward');
+            }
+            checkAchievements(); checkEndings(); saveUser();
+        }
+
+        function getEndingCategory(ending) {
+            const id = (ending.id || '').toLowerCase(); const char = (ending.char || '').toLowerCase();
+            const isPoly = id.includes('poly') || char.includes('poly');
+            if (!isPoly) return char;
+            return (id.includes('jily') || id.includes('james') || char === 'james' || char === 'lily') ? 'poly_jl' : 'poly_sr';
+        }
+
+        function checkEndings() {
+            if (!window.gameEndings) return;
+            window.gameEndings.forEach(ending => {
+                if (player.unlockedEndings.includes(ending.id)) return;
+                const cat = getEndingCategory(ending); let hasLevel = false;
+                if (cat === 'poly_sr') hasLevel = player.levels.sirius >= ending.reqLevel && player.levels.remus >= ending.reqLevel;
+                else if (cat === 'poly_jl') hasLevel = player.levels.james >= ending.reqLevel && player.levels.lily >= ending.reqLevel;
+                else hasLevel = (player.levels[ending.char] || 1) >= ending.reqLevel;
+                
+                if (hasLevel && player.totalMinutes >= ending.reqMinutes) {
+                    player.unlockedEndings.push(ending.id); saveUser(); playSound('ding');
+                    queueNotify(`🔮 ОТКРЫТА КОНЦОВКА: "${ending.title}"!`, 'reward');
+                }
+            });
+        }
+
+        function openEndings() { playSound('click'); filterEndings('all', document.querySelector('.tab-btn')); document.getElementById('endings-modal').style.display = 'block'; }
+        function filterEndings(category, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); if (btnElement) btnElement.classList.add('active');
+            const list = document.getElementById('endings-list-container'); list.innerHTML = '';
+            if (!window.gameEndings || window.gameEndings.length === 0) { list.innerHTML = '<div style="text-align:center; color:#fff;">Пусто.</div>'; return; }
+            const filtered = window.gameEndings.filter(ending => {
+                const cat = getEndingCategory(ending);
+                if (category === 'all') return true;
+                if (category === 'poly_sr') return cat === 'poly_sr';
+                if (category === 'poly_jl') return cat === 'poly_jl';
+                return cat === category;
+            });
+            if (filtered.length === 0) list.innerHTML = '<div style="text-align:center; color:#fff;">Пусто.</div>';
+            filtered.forEach(ending => {
+                const isUnlocked = player.unlockedEndings.includes(ending.id);
+                let reqText = isUnlocked ? `<span class="req-done">Открыто!</span>` : `Время: ${Math.max(0, ending.reqMinutes - player.totalMinutes)} мин. | Ур. ${ending.reqLevel}`;
+                const div = document.createElement('div'); div.className = 'ending-card';
+                div.innerHTML = `<h3>${isUnlocked ? '🔓' : '🔒'} ${ending.title}</h3><div class="ending-req">${reqText}</div>
+                    <button class="choice-btn" style="background:#8a6d3b; color:#fff; border-color:#d4af37; padding:8px 15px; font-size:14px;" onclick="playSound('click'); readEnding('${ending.id}')" ${isUnlocked ? '' : 'disabled'}>${isUnlocked ? 'Читать' : 'Закрыто'}</button>`;
+                list.appendChild(div);
+            });
+        }
+        function readEnding(id) {
+            document.getElementById('endings-modal').style.display = 'none';
+            const ending = window.gameEndings.find(e => e.id === id); if (!ending) return; let pageIndex = 0;
+            function showPage() {
+                if (pageIndex >= ending.pages.length) { closeVN(); return; }
+                const page = ending.pages[pageIndex];
+                const choices = page.choices ? page.choices.map(c => ({ text: c.text, action: () => { if (c.nextPage === 'end' || c.nextPage >= ending.pages.length) closeVN(); else { pageIndex = c.nextPage; showPage(); } } })) : [{ text: "Завершить", action: () => closeVN() }];
+                startDialogue(ending.char || 'sirius', page.text, choices);
+            }
+            showPage();
+        }
+
+        function openSympathies() {
+            playSound('click'); const list = document.getElementById('sympathies-list'); list.innerHTML = '';
+            for (const key in player.sym) {
+                const nextThreshold = player.levels[key] === 1 ? 50 : (player.levels[key] === 2 ? 150 : 300);
+                let percent = Math.min((player.sym[key] / nextThreshold) * 100, 100); if (player.levels[key] >= 4) percent = 100;
+                const div = document.createElement('div'); div.className = 'sym-row';
+                div.innerHTML = `<div class="sym-info"><div class="sym-name">${charNames[key]}</div><div class="sym-desc">Ур. ${player.levels[key]} (${player.sym[key]} XP)</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${percent}%"></div></div></div>`;
+                list.appendChild(div);
+            }
+            document.getElementById('sympathies-modal').style.display = 'block';
+        }
+
+        function openDiary() {
+            playSound('click'); displayDate = new Date();
+            document.getElementById('diary-total').innerText = `${Math.floor(player.totalMinutes/60)} ч ${player.totalMinutes%60} м`;
+            document.getElementById('diary-today').innerText = `${Math.floor(player.todayMinutes/60)} ч ${player.todayMinutes%60} м`;
+            document.getElementById('diary-streak').innerText = `${player.streak} 🔥`;
+            renderCalendar(); document.getElementById('diary-modal').style.display = 'block';
+        }
+        function changeMonth(offset) { displayDate.setMonth(displayDate.getMonth() + offset); renderCalendar(); }
+        function renderCalendar() {
+            const month = displayDate.getMonth(), year = displayDate.getFullYear();
+            const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+            document.getElementById('calendar-title').innerText = `${monthNames[month]} ${year}`;
+            let monthMin = 0;
+            for (const d in player.dailyLog) { const date = new Date(d); if (date.getMonth() === month && date.getFullYear() === year) monthMin += player.dailyLog[d]; }
+            document.getElementById('diary-month').innerText = `${Math.floor(monthMin/60)} ч ${monthMin%60} м`;
+
+            const body = document.getElementById('calendar-body'); body.innerHTML = '';
+            const offset = (new Date(year, month, 1).getDay() || 7) - 1;
+            const days = new Date(year, month + 1, 0).getDate();
+            for (let i = 0; i < offset; i++) body.innerHTML += `<div></div>`;
+            const today = new Date();
+            for (let d = 1; d <= days; d++) {
+                const str = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const mins = player.dailyLog[str] || 0;
+                let cls = mins > 90 ? "study-gold" : (mins > 30 ? "study-silver" : (mins > 0 ? "study-bronze" : ""));
+                const isToday = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear()) ? "border: 2px solid #fff;" : "";
+                body.innerHTML += `<div class="calendar-day ${cls}" style="${isToday}" title="${mins} мин">${d}</div>`;
+            }
+        }
+
+        function checkAchievements() {
+            achievementsList.forEach(ach => {
+                if (player.achievements.includes(ach.id)) return;
+                if (getAchievementValue(ach) >= ach.max) {
+                    player.achievements.push(ach.id); playSound('ding'); queueNotify(`🏆 Достижение: ${ach.title}!`, 'reward');
+                }
+            });
+            saveUser();
+        }
+        function openAchievements() {
+            playSound('click'); const list = document.getElementById('achievements-list'); list.innerHTML = '';
+            achievementsList.forEach(ach => {
+                const isUnlocked = player.achievements.includes(ach.id); const val = getAchievementValue(ach);
+                const percent = Math.min((val / ach.max) * 100, 100);
+                const iconStyle = isUnlocked ? "font-size: 35px; margin-bottom: 5px; filter: drop-shadow(0 0 10px #d4af37);" : "font-size: 35px; margin-bottom: 5px; filter: grayscale(1) opacity(0.5);";
+                list.innerHTML += `<div class="ach-card ${isUnlocked ? 'unlocked' : ''}"><div><div style="${iconStyle}">${ach.icon}</div>
+                    <div style="font-family:'Cinzel'; color:#d4af37; font-size:14px; font-weight:bold;">${ach.title}</div>
+                    <div style="font-size:12px; color:#fff; margin-bottom:10px;">${ach.desc}</div></div>
+                    <div><div class="progress-bar" style="width:100%; height:6px;"><div class="progress-fill" style="width:${isUnlocked?100:percent}%"></div></div>
+                    <div style="font-size:12px; margin-top:5px; color:${isUnlocked?'#d4af37':'#aaa'}; font-weight:bold;">${isUnlocked?'✅':`${val}/${ach.max}`}</div></div></div>`;
+            });
+            document.getElementById('achievements-modal').style.display = 'block';
+        }
+
+        function triggerSecret() {
+            playSound('ding'); document.getElementById('secret-btn').style.display = 'none';
+            const gd = document.createElement('div'); gd.id = 'secret-mini-game';
+            gd.style = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center;';
+            gd.innerHTML = `<h2 style="font-family:Cinzel; color:#d4af37; text-shadow:0 0 15px #d4af37;">🔍 Ты нашел потайной проход...</h2>
+                <p style="color:#e8dcc0; font-size:18px; text-align:center; padding:0 20px;">Найди светящийся символ, чтобы открыть её!</p>
+                <div id="secret-area" style="position:relative; width:300px; height:300px; background:rgba(20,25,40,0.8); border:2px dashed #5a4428; border-radius:10px; overflow:hidden;"></div>
+                <div id="secret-timer" style="color:#ff6b6b; margin-top:20px; font-size:20px; font-weight:bold;">У тебя 5 секунд!</div>`;
+            document.body.appendChild(gd);
+            const area = document.getElementById('secret-area');
+            const rune = document.createElement('div'); rune.innerText = "✦";
+            rune.style = `position:absolute; font-size:40px; color:#00ffcc; cursor:pointer; text-shadow:0 0 20px #00ffcc; left:${Math.random()*250+10}px; top:${Math.random()*250+10}px;`;
+            area.appendChild(rune);
+
+            let timeLeft = 5;
+            const timer = setInterval(() => {
+                timeLeft--; document.getElementById('secret-timer').innerText = `У тебя ${timeLeft} секунд!`;
+                if (timeLeft <= 0) { clearInterval(timer); gd.remove(); showToast("Не успел!", 'error'); }
+            }, 1000);
+
+            rune.onclick = () => {
+                clearInterval(timer); gd.remove(); player.secretFoundCount++; playSound('buy');
+                addSympathy('sirius', 15); updateQuestProgress('secret'); checkAchievements(); saveUser();
+                showToast(`✨ Тайная дверь открыта! (+15 XP)`, 'reward');
+            };
+        }
+
+        function openQuests() {
+            playSound('click'); ensurePlayerShape();
+            const list = document.getElementById('quests-list'); list.innerHTML = '';
+            if (player.quests.length === 0) list.innerHTML = '<div style="text-align:center; color:#fff;">Квесты появятся при старте дня.</div>';
+            else player.quests.forEach(q => {
+                list.innerHTML += `<div class="quest-card" style="opacity: ${q.done ? '0.5' : '1'}">
+                    <div class="quest-info"><h3>${q.desc}</h3><p>Прогресс: ${Math.min(q.progress, q.target)} / ${q.target}</p></div>
+                    <div class="quest-reward">${q.done ? '✅' : '+' + q.reward + 'G'}</div></div>`;
+            });
+            document.getElementById('quests-modal').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
